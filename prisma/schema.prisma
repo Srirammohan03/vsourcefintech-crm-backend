@@ -5,51 +5,155 @@
 
 generator client {
   provider = "prisma-client-js"
-
 }
+
 datasource db {
   provider = "postgresql"
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  name       String
-  email      String   @unique
-  password   String
+  name     String
+  email    String @unique
+  password String
 
-  role       String   @default("staff")
+  role String @default("staff")
 
-  isActive   Boolean  @default(true)
+  isActive Boolean @default(true)
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model DelayedPopupLead {
-  id               Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  studentName      String
-  mobile           String
-  serviceRequired  String?
+  studentName     String
+  mobile          String
+  serviceRequired String?
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model AbroadFormLead {
-  id                 Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  name               String
-  email              String
-  mobile             String
+  name   String
+  email  String
+  mobile String
 
-  country            String?
-  admissionStatus    String?
+  country         String?
+  admissionStatus String?
 
-  loanType           String?
-  loanAmount         Float?
+  loanType   String?
+  loanAmount Float?
 
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryImage {
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String   @default("")
+  image        String
+  groupId      Int
+  group        GalleryGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  displayOrder Int      @default(0)
+  isPublished  Boolean  @default(false)
+  isVisible    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([groupId, displayOrder])
+}
+
+model GalleryCategory {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  displayOrder Int           @default(0)
+  isSystem     Boolean       @default(false)
+  isPublished  Boolean       @default(true)
+  groups       GalleryGroup[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([displayOrder])
+}
+
+model GalleryGroup {
+  id           Int             @id @default(autoincrement())
+  name         String
+  categoryId   Int
+  category     GalleryCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  overlayTitle    String       @default("SUCCESS OF VSOURCE")
+  overlaySubtitle String       @default("TRUSTED BY 100000+ STUDENTS")
+  isVisible    Boolean         @default(true)
+  isPublished  Boolean         @default(false)
+  displayOrder Int             @default(0)
+  images       GalleryImage[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([categoryId, displayOrder])
+}
+
+model OfficeLocation {
+  id           Int                   @id @default(autoincrement())
+  name         String                @unique
+  displayOrder Int                   @default(0)
+  isPublished  Boolean               @default(false)
+  categories   OfficeImageCategory[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([isPublished, displayOrder])
+}
+
+model OfficeImageCategory {
+  id           Int            @id @default(autoincrement())
+  name         String
+  locationId   Int
+  location     OfficeLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  displayOrder Int            @default(0)
+  isPublished  Boolean        @default(false)
+  images       OfficeImage[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([locationId, name])
+  @@index([locationId, displayOrder])
+}
+
+model OfficeImage {
+  id           Int                @id @default(autoincrement())
+  title        String
+  description  String             @default("")
+  image        String
+  categoryId   Int
+  category     OfficeImageCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  displayOrder Int                @default(0)
+  isPublished  Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([categoryId, displayOrder])
+}
+
+model ManagementTeamMember {
+  id           Int      @id @default(autoincrement())
+  name         String
+  designation  String
+  department   String   @default("")
+  experience   String   @default("")
+  location     String   @default("")
+  image        String
+  displayOrder Int      @default(0)
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isPublished, displayOrder])
 }

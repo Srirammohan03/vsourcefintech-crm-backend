@@ -4,32 +4,36 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../prismaClient");
 
 async function createAdmin() {
-  const hashedPassword = await bcrypt.hash("Admin@123", 10);
+  const email = process.env.ADMIN_EMAIL || "admin@vsource.com";
+  const password = process.env.ADMIN_PASSWORD;
 
-  const existing = await prisma.user.findUnique({
-    where: {
-      email: "admin@vsource.com",
-    },
-  });
-
-  if (existing) {
-    console.log("Admin already exists");
-    process.exit();
+  if (!password) {
+    throw new Error("Set ADMIN_PASSWORD before running this script");
   }
 
-  const admin = await prisma.user.create({
-    data: {
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  await prisma.user.upsert({
+    where: { email },
+    update: {
+      password: hashedPassword,
+      role: "admin",
+      isActive: true,
+    },
+    create: {
       name: "Super Admin",
-      email: "admin@vsource.com",
+      email,
       password: hashedPassword,
       role: "admin",
     },
   });
 
-  console.log("Admin Created");
-  console.log(admin);
-
-  process.exit();
+  console.log(`Admin account ready for ${email}`);
 }
 
-createAdmin().catch(console.error);
+createAdmin()
+  .catch((error) => {
+    console.error("Failed to create admin account:", error.message);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
